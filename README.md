@@ -2,7 +2,7 @@
 
 A small web app for recording income and spending, seeing your balance, and seeing where your money goes.
 
-**Live site:** https://YOUR-USERNAME.github.io/budget-tracker/
+**Live site:** https://godspower123-lizzy.github.io/budget-tracker/
 
 ## Features
 - Add income or expense transactions with a description, amount and category
@@ -29,3 +29,11 @@ Open `index.html` in a browser. No install needed.
 HTML, CSS and JavaScript (no frameworks).
 
 ## What I learned
+I learned that a component is a function that takes data and returns HTML, so I
+built SummaryCards, FilterTabs, TransactionItem, TransactionList and CategoryBar
+that way. All my data lives in one state object, and render() redraws the page
+whenever the state changes. I used filter and reduce to calculate income, expenses
+and the balance, and to group spending by category. I used localStorage so the
+transactions are still there after a refresh, and I added validation so a blank
+description or a zero amount shows an error. I also learned how to publish a
+project on GitHub Pages and fix file paths so the site loads.
