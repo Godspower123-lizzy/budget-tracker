@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Budget Tracker</h1>
+      <p class="subtitle">See what comes in, what goes out, and where it goes.</p>
+    </header>
+
+    <!-- Rendered by SummaryCards() -->
+    <section id="summary" aria-label="Totals"></section>
+
+    <!-- Static form: we do not re-render it, so typing is never lost -->
+    <section class="panel">
+      <h2>Add a transaction</h2>
+      <form id="add-form" novalidate>
+        <label for="description">Description</label>
+        <input id="description" type="text" placeholder="e.g. Lunch at campus" autocomplete="off">
+
+        <div class="row">
+          <div>
+            <label for="amount">Amount</label>
+            <input id="amount" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+          </div>
+          <div>
+            <label for="type">Type</label>
+            <select id="type">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="category">Category</label>
+        <select id="category"></select>
+
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit" class="primary">Add transaction</button>
+      </form>
+    </section>
+
+    <!-- Rendered by FilterTabs() -->
+    <section id="filters" class="panel" aria-label="Filters"></section>
+
+    <!-- Rendered by TransactionList() -->
+    <section id="list" aria-label="Transactions"></section>
+
+    <!-- Rendered by CategoryBar() -->
+    <section id="categories" class="panel" aria-label="Spending by category"></section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
