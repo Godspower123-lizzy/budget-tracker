@@ -57,18 +57,27 @@ function getVisibleTransactions() {
 // ---------- Components (data in, HTML out) ----------
 function SummaryCards(totals) {
   const negativeClass = totals.balance < 0 ? "negative" : "";
+
+  // What share of income has been spent?
+  let spentPercent = 0;
+  if (totals.income > 0) {
+    spentPercent = Math.round((totals.expenses / totals.income) * 100);
+  } else if (totals.expenses > 0) {
+    spentPercent = 100;
+  }
+  const meterText = totals.expenses === 0 ? "No spending yet" : `${spentPercent}% of income spent`;
+  const overClass = totals.expenses > totals.income ? "over" : "";
+
   return `
-    <div class="card balance">
-      <div class="label">Balance</div>
-      <div class="value ${negativeClass}">${formatMoney(totals.balance)}</div>
+    <div class="label">Balance</div>
+    <div class="value ${negativeClass}">${formatMoney(totals.balance)}</div>
+    <div class="meter">
+      <div class="meter-text">${meterText}</div>
+      <div class="meter-track"><div class="meter-fill ${overClass}" style="width: ${Math.min(spentPercent, 100)}%"></div></div>
     </div>
-    <div class="card">
-      <div class="label">Income</div>
-      <div class="value income">${formatMoney(totals.income)}</div>
-    </div>
-    <div class="card">
-      <div class="label">Expenses</div>
-      <div class="value expense">${formatMoney(totals.expenses)}</div>
+    <div class="pills">
+      <span class="pill in">Income ${formatMoney(totals.income)}</span>
+      <span class="pill out">Spent ${formatMoney(totals.expenses)}</span>
     </div>
   `;
 }
@@ -113,7 +122,7 @@ function TransactionItem(t) {
 
 function TransactionList(list) {
   if (state.transactions.length === 0) {
-    return `<div class="empty">No transactions yet. Add your first one above.</div>`;
+    return `<div class="empty">No transactions yet. Add your first one.</div>`;
   }
   if (list.length === 0) {
     return `<div class="empty">Nothing matches these filters.</div>`;
@@ -135,19 +144,23 @@ function CategoryBar(transactions) {
     return groups;
   }, {});
 
-  const rows = Object.entries(byCategory)
-    .sort((a, b) => b[1] - a[1]) // biggest first
-    .map(([name, amount]) => {
-      const percent = Math.round((amount / totalSpent) * 100);
-      return `
-        <div class="bar-row">
-          <div class="bar-label"><span>${escapeHtml(name)}</span><span>${formatMoney(amount)} (${percent}%)</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width: ${percent}%"></div></div>
-        </div>
-      `;
-    }).join("");
+  const entries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]); // biggest first
 
-  return `<h2>Where the money goes</h2>${rows}`;
+  const rows = entries.map(([name, amount]) => {
+    const percent = Math.round((amount / totalSpent) * 100);
+    return `
+      <div class="bar-row">
+        <div class="bar-label"><span>${escapeHtml(name)}</span><span>${formatMoney(amount)} (${percent}%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width: ${percent}%"></div></div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <h2>Where the money goes</h2>
+    <p class="top-line">Biggest spend: <strong>${escapeHtml(entries[0][0])}</strong></p>
+    ${rows}
+  `;
 }
 
 // ---------- render(): redraw the page from state ----------
