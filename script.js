@@ -1,6 +1,7 @@
 // ---------- Settings ----------
 const STORAGE_KEY = "budget-tracker-transactions";
 const CATEGORIES = ["Food", "Transport", "Data and airtime", "School", "Church", "Shopping", "Salary", "Allowance", "Other"];
+const CHART_COLORS = ["#1f5eff", "#f59e0b", "#14b8a6", "#8b5cf6", "#f97316", "#ec4899", "#64748b", "#84cc16", "#06b6d4"];
 
 // ---------- State ----------
 // Everything the page needs to remember lives in this one object.
@@ -146,12 +147,21 @@ function CategoryBar(transactions) {
 
   const entries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]); // biggest first
 
-  const rows = entries.map(([name, amount]) => {
-    const percent = Math.round((amount / totalSpent) * 100);
+  // Each category gets a pie slice from "start" to "start + share"
+  let start = 0;
+  const slices = [];
+
+  const rows = entries.map(([name, amount], i) => {
+    const color = CHART_COLORS[i % CHART_COLORS.length];
+    const share = (amount / totalSpent) * 100;
+    slices.push(`${color} ${start}% ${start + share}%`);
+    start += share;
+
+    const percent = Math.round(share);
     return `
       <div class="bar-row">
         <div class="bar-label"><span>${escapeHtml(name)}</span><span>${formatMoney(amount)} (${percent}%)</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width: ${percent}%"></div></div>
+        <div class="bar-track"><div class="bar-fill" style="width: ${percent}%; background: ${color}"></div></div>
       </div>
     `;
   }).join("");
@@ -159,6 +169,7 @@ function CategoryBar(transactions) {
   return `
     <h2>Where the money goes</h2>
     <p class="top-line">Biggest spend: <strong>${escapeHtml(entries[0][0])}</strong></p>
+    <div class="pie" style="background: conic-gradient(${slices.join(", ")})" role="img" aria-label="Pie chart of spending by category"></div>
     ${rows}
   `;
 }
